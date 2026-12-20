@@ -17,7 +17,7 @@
 # 7. срок выполнения
 
 #V 0.2
-print("===TASK REDACT V0.2===")
+print("===TASK REDACT V0.3===")
 print("Автор: Тулупов Кирилл")
 
 user_name = input("Введите ваше имя: ")
@@ -34,19 +34,52 @@ data_start =  input("Введите дату начала: ") #str
 timeline = float(input("Введите срок выполнения:")) #float
 completed = False #bool
 priority = int(input("Введите приоритет задачи от 1 до 5: ")) #int
-primary = True
+if priority < 1 or priority > 5:
+    print("Ошибка: приоритет должен быть от 1 до 5")
+complexity = int(input("Введите сложность задачи от 1 до 10: "))
+if complexity < 1 or complexity > 10:
+    print("Ошибка: сложность должна быть от 1 до 10")
 
-hour_price = timeline / priority
-cost = timeline * priority
+cost = priority * complexity * 2
+significance = priority * timeline
 
+if priority == 5:
+    priority_name = "критический"
+elif priority >= 3:
+    priority_name = "средний"
+else:
+    priority_name = "низкий"
+
+if complexity > 8:
+    complexity_name =  "очень сложная"
+elif complexity >= 7:
+    complexity_name =  "сложная"
+elif complexity >= 4:
+    complexity_name =  "нормальная"
+else:
+    complexity_name =  "легкая"
+
+if not completed:
+    completed_name = "не выполнен"
+else:
+    completed_name = "выполнен"
+
+
+print()
 print("===НОВАЯ ЗАДАЧА===")
 print(f"Название: {title}")
 print(f"Категория: {category}")
 print(f"Описание: {description}")
 print(f"Дата создания: {data_start}")
 print(f"Срок выполнения(в часах): {timeline}")
-print(f"Статус выполнения: {completed}")
-print(f"Приоритет: {priority}")
-print(f"Основной или второстепенный: {primary}")
+print(f"Статус выполнения: {completed_name}")
+print(f"Приоритет: {priority} ({priority_name})")
+print(f"Сложность: {complexity} ({complexity_name})")
 print(f"Стоимость работы: {cost}")
-print(f"Стоимость часа: {hour_price}")
+print(f"Важность задачи: {significance}")
+
+if priority == 5 and timeline < 5:
+    print("Критически важная задача")
+
+
+
