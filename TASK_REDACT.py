@@ -9,20 +9,44 @@
 # Основная сущность: задачи
 # Характеристики:
 # 1. название
-# 2. дата начала и окончания
-# 3. статус выполнения
-# 4. описание
+# 2. описание
+# 3. дата начала
+# 4. статус выполнения
 # 5. статус приоритета
+# 6. категория
+# 7. срок выполнения
 
-#V 0.1
-print("===TASK REDACT===")
+#V 0.2
+print("===TASK REDACT V0.2===")
 print("Автор: Тулупов Кирилл")
 
-name = input("Введите ваше имя: ")
-print ("Здравствуйте, ", name)
+user_name = input("Введите ваше имя: ")
+print (f"Здравствуйте,  {user_name}!")
 print ("1. Создать задачу")
 print ("2. Просмотр задач")
 print ("3. Редактировать")
 print ("4. Удалить задачу")
 
+title = input("Введите название задачи: ") #str
+category = input("Введите категорию: ") #str
+description = input("Введите описание: ") #str
+data_start =  input("Введите дату начала: ") #str
+timeline = float(input("Введите срок выполнения:")) #float
+completed = False #bool
+priority = int(input("Введите приоритет задачи от 1 до 5: ")) #int
+primary = True
 
+hour_price = timeline / priority
+cost = timeline * priority
+
+print("===НОВАЯ ЗАДАЧА===")
+print(f"Название: {title}")
+print(f"Категория: {category}")
+print(f"Описание: {description}")
+print(f"Дата создания: {data_start}")
+print(f"Срок выполнения(в часах): {timeline}")
+print(f"Статус выполнения: {completed}")
+print(f"Приоритет: {priority}")
+print(f"Основной или второстепенный: {primary}")
+print(f"Стоимость работы: {cost}")
+print(f"Стоимость часа: {hour_price}")
