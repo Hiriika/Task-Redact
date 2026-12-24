@@ -33,7 +33,7 @@
         "timeline": 2.0,
         "priority": 3,
         "complexity": 1,
-        "priority_name": "низкий",
+        "priority_name": "средний",
         "complexity_name": "легкая",
         "completed": false,
         "status": "Бэклог"

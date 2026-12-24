@@ -1,22 +1,16 @@
 """Запуск программы, главное меню, выбор действий"""
 from storage import load_data, save_data
-from operations import add_task, edit_task, show_all, find_task, filter_task, show_statistics, delete_task, sort_tasks, compare_sorting
+from operations import add_task, edit_task, show_all, find_task, filter_task, show_statistics, delete_task, sort_tasks
 from helpers import white_space
+from models import STATUSES
 
 tasks = load_data()
-STATUSES = (
-    "Бэклог",
-    "К выполнению",
-    "В разработке",
-    "На проверке",
-    "Готово"
-)
 
 #########################################################
 
 def main():
 
-    print("===TASK REDACT V-1.0===")
+    print("===TASK REDACT V-1.1===")
     print("Автор: Тулупов Кирилл\n")
 
     user_name = input("Введите ваше имя: ")
@@ -33,10 +27,9 @@ def main():
         print("7. Удалить")
         print("8. Сохранить")
         print("9. Сортировка")
-        print("10. Сравнение алгоритмов")
         print("0. Выход")
         
-        choice = input("\nВведите от 0 до 10: ")
+        choice = input("\nВведите от 0 до 9: ")
 
         match choice:
 
@@ -54,12 +47,10 @@ def main():
                 show_statistics(tasks, STATUSES)
             case "7":  # удалить
                 delete_task(tasks)              
-            case "8":  # Сохранить
+            case "8":  # сохранить
                 save_data(tasks)                
-            case "9":
+            case "9": # сортировка
                 sort_tasks(tasks)
-            case "10":
-                compare_sorting(tasks)
             case "0":  # выход
                 save_data(tasks)
                 break

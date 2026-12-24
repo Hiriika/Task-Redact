@@ -1,26 +1,13 @@
 """Добавление, просмотр, поиск, редактирование, удаление, фильтрация, статистика"""
 
-from helpers import white_space, show_filtered_tasks, show_task, task_exist, read_date, read_timeline, read_int_in_range, get_priority_name, get_complexity_name
+from helpers import white_space, show_filtered_tasks, show_task, task_exist, read_date, read_timeline, read_int_in_range, read_status
 from storage import save_data
-from algorithms import linear_search, find_first, sort_by_title, sort_by_priority, bubble_sort_priority
+from algorithms import linear_search, find_first, sort_by_title, sort_by_priority
+from models import Task
 
 def add_task(tasks):
     white_space()
     print("\n\n===Создание новой задачи===")
-    
-    task = {
-        "category": "",
-        "title": "",
-        "description": "",
-        "date_start": None,
-        "timeline": 0,
-        "priority": 0,
-        "complexity": 0,
-        "priority_name": "",
-        "complexity_name": "",
-        "completed": False,
-        "status": "Бэклог"
-    }
     
     # категория
     while True:
@@ -28,7 +15,6 @@ def add_task(tasks):
         if not category.strip():
             print("Категория не может быть пустой")
         else:
-            task["category"] = category
             break
 
     # заголовок
@@ -39,27 +25,27 @@ def add_task(tasks):
         elif task_exist(tasks, title, category):
             print("Задача с таким названием уже есть в этой категории")
         else:
-            task["title"] = title
             break
 
-    # описание
-    task["description"] = input("Введите описание: ").strip() or "Пусто"
-
-    # дата начала
-    task["date_start"] = read_date()
-
-    # срок выполнения
-    task["timeline"] = read_timeline()
-
-    # приоритет
+    description = input("Введите описание: ").strip() or "Пусто"
+    date_start = read_date()
+    timeline = read_timeline()
     priority = read_int_in_range("Введите приоритет от 1 до 5: ", 1, 5)
-    task["priority"] = priority
-    task["priority_name"] = get_priority_name(priority)
-
-    # сложность
     complexity = read_int_in_range("Введите сложность от 1 до 10: ", 1, 10)
-    task["complexity"] = complexity
-    task["complexity_name"] = get_complexity_name(complexity)
+    
+    try:
+        task = Task(
+            category=category,
+            title=title,
+            description=description,
+            date_start=date_start,
+            timeline=timeline,
+            priority=priority,
+            complexity=complexity,
+        )
+    except ValueError as error:
+        print(error)
+        return
     
     tasks.append(task)
     save_data(tasks)
@@ -73,24 +59,23 @@ def edit_task(tasks, STATUSES):
     print("\n\n===Редактирование===")
     for num, task in enumerate(tasks, start=1):
         show_task(num, task)
-        
-    number_input = input("\nВведите номер для редактирования(Enter для выхода): ").strip()
-    while True:
+    
+    while True:  
+        number_input = input("\nВведите номер для редактирования(Enter для выхода): ").strip()
         if not number_input:
-            break
-        
+            return
         try:
             number = int(number_input)
         except ValueError:
             print("\nОшибка: Введите целое число")
             continue
+        if 1 <= number <= len(tasks):
+            selected_task = tasks[number - 1]
+            break
+        print("\nОшибка: Такого номера несуществует")
         
-        if not 1 <= number <= len(tasks):
-            print("\nОшибка: Такого номера несуществует")
-            continue
-        
-        selected_task = tasks[number - 1]
-        
+    while True:
+
         print("\n1. Категория")
         print("2. Название")
         print("3. Описание")
@@ -110,66 +95,56 @@ def edit_task(tasks, STATUSES):
             case "1": # категория
                 new_category = input("Введите новую категорию: ").strip()  
                 if not new_category:
-                    print("Название не может быть пустым")
+                    print("Категория не может быть пустой")
                     continue 
-                if task_exist(tasks, selected_task["title"], new_category, exclude=selected_task):
+                if task_exist(tasks, selected_task.title, new_category, exclude=selected_task):
                     print("Задача с таким названием уже есть в этой категории")
                     continue
-                selected_task["category"] = new_category
+                selected_task.category = new_category
                 
             case "2": # название
                 new_title = input("Введите новое название: ").strip()
                 if not new_title:
                     print("Название не может быть пустым")
                     continue
-                if task_exist(tasks, new_title, selected_task["category"], exclude=selected_task):
+                if task_exist(tasks, new_title, selected_task.category, exclude=selected_task):
                     print("Задача с таким названием уже есть в этой категории")
                     continue
-                selected_task["title"] = new_title
+                selected_task.title = new_title
                 
             case "3": # описание
                 new_description = input("Введите новое описание: ").strip()
-                selected_task["description"] = new_description or "Пусто"
+                selected_task.description = new_description or "Пусто"
                 
             case "4": # дата начала
-                selected_task["date_start"] = read_date()
+                if not selected_task.change_date_start(read_date()):
+                    print("Ошибка: недопустимая дата начала")
+                    continue
                 
             case "5": # срок выполнения
-                selected_task["timeline"] = read_timeline()
+                if not selected_task.change_timeline(read_timeline()):
+                    print("Ошибка: недопустимый срок выполнения")
+                    continue
                                             
             case "6": # приоритет
                 priority = read_int_in_range("Введите приоритет от 1 до 5: ", 1, 5)
-                selected_task["priority"] = priority
-                selected_task["priority_name"] = get_priority_name(priority)
+                if not selected_task.change_priority(priority):
+                    print("Ошибка: недопустимый приоритет")
+                    continue
                 
             case "7": # сложность
                 complexity = read_int_in_range("Введите сложность от 1 до 10: ", 1, 10)
-                selected_task["complexity"] = complexity
-                selected_task["complexity_name"] = get_complexity_name(complexity)
+                if not selected_task.change_complexity(complexity):
+                    print("Ошибка: недопустимая сложность")
+                    continue
                 
             case "8": # статус
-                while True:
-                    print()
-                    for number, status in enumerate(STATUSES, start=1):
-                        print(f"{number}. {status}")
-
-                    choice = input("Выберите статус (Enter для выхода): ").strip()
-                    if not choice:
-                        break
-                    
-                    try:
-                        number = int(choice)
-                    except ValueError:
-                        print("Ошибка: Введите номер статуса")
-                        continue
-                    
-                    if not 1 <= number <= len(STATUSES):
-                        print("Ошибка: Такого статуса нет")
-                        continue
-                    
-                    status = STATUSES[number - 1]
-                    selected_task["status"] = status
-                    selected_task["completed"] = status == "Готово"
+                status = read_status(STATUSES)
+                if status is None:
+                    continue
+                if not selected_task.change_status(status):
+                    print("Ошибка: неизвестный статус")
+                    continue
                 
             case _:
                 print("\nОшибка: Не корректная команда")
@@ -236,26 +211,10 @@ def filter_task(tasks, STATUSES):
             # по статусу
             case "1":
                 while True:
-                    print()
-                    for num, status in enumerate(STATUSES, start=1):
-                        print(f"{num}. {status}")
-                        
-                    choice = input("\nВыберите статус (Enter для выхода): ").strip()
-                    if not choice:
+                    status = read_status(STATUSES)
+                    if status is None:
                         break
-                    
-                    try:
-                        number = int(choice)
-                    except ValueError:
-                        print("\nОшибка: Введите номер статуса")
-                        continue
-                    
-                    if not 1 <= number <= len(STATUSES):
-                        print("\nОшибка: Такого статуса нет")
-                        continue
-                    
-                    status = STATUSES[number - 1]
-                    show_filtered_tasks(tasks, lambda task: task["status"].lower() == status.lower())
+                    show_filtered_tasks(tasks, lambda task: task.status == status)
                     
             # по категории                                                          
             case "2":
@@ -263,7 +222,7 @@ def filter_task(tasks, STATUSES):
                     search = input("\nВведите категорию (Enter для выхода):").strip().lower()
                     if not search:
                         break
-                    show_filtered_tasks(tasks, lambda task: search in task["category"].strip().lower())
+                    show_filtered_tasks(tasks, lambda task: search in task.category.strip().lower())
                     
             # по приоритету и сложности
             case "3" | "4":
@@ -287,7 +246,7 @@ def filter_task(tasks, STATUSES):
                     if not 1 <= value <= maximum:
                         print(f"Ошибка: Число должно быть от 1 до {maximum}")
                         continue
-                    show_filtered_tasks(tasks, lambda task: task[field] == value)
+                    show_filtered_tasks(tasks, lambda task: getattr(task, field) == value)
                         
             case _:
                 print("\nОшибка: Не корректная команда")
@@ -300,8 +259,8 @@ def show_statistics(tasks, STATUSES):
     categories = {}
     
     for task in tasks:
-        status = task["status"]
-        category = task["category"].strip()
+        status = task.status
+        category = task.category.strip().lower()
         
         if status in statuses:
             statuses[status] += 1
@@ -358,7 +317,7 @@ def delete_task(tasks):
                         continue
                     
                     deleted = tasks.pop(number - 1)
-                    print(f"Удалена задача: \"{deleted["title"]}\" из категории: \"{deleted["category"]}\"")
+                    print(f"Удалена задача: \"{deleted.title}\" из категории: \"{deleted.category}\"")
                     save_data(tasks)
                     
                 case _:
@@ -381,7 +340,7 @@ def sort_tasks(tasks):
             sorted_tasks = sort_by_title(tasks)
             print("\n===Сортировка по названию===")
         case "2":
-            sorted_tasks, comparisons, swaps = bubble_sort_priority(tasks)
+            sorted_tasks = sort_by_priority(tasks)
             print("\n===Сортировка по приоритету===")
         case _:
             print("\nОшибка: Некорректная команда")
@@ -391,28 +350,5 @@ def sort_tasks(tasks):
     for task in sorted_tasks:
         show_task(numbers[id(task)], task)
 
-    if choice == "2":
-        print(f"\nСравнений: {comparisons}")
-        print(f"Перестановок: {swaps}")
 
-def compare_sorting(tasks):
-    white_space()
-    print("\n\n===Сравнение алгоритмов===")
-    if not tasks:
-        print("Список пуст")
-        return
 
-    built_in = sort_by_priority(tasks)
-    bubble, comparisons, swaps = bubble_sort_priority(tasks)
-
-    for name, result in (("sorted()", built_in), ("Bubble Sort", bubble)):
-        print(f"\nРезультат {name}:")
-        for task in result:
-            print(f"{task['title']} (приоритет: {task['priority']})")
-
-    print(f"\nСравнений Bubble Sort: {comparisons}")
-    print(f"Перестановок Bubble Sort: {swaps}")
-    if built_in == bubble:
-        print("Результаты совпадают")
-    else:
-        print("Результаты отличаются")
