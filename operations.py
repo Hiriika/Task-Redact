@@ -1,7 +1,8 @@
 """Добавление, просмотр, поиск, редактирование, удаление, фильтрация, статистика"""
 
-from helpers import white_space, show_matching_tasks, show_task, task_exist, read_date, read_timeline, read_int_in_range, get_priority_name, get_complexity_name
+from helpers import white_space, show_filtered_tasks, show_task, task_exist, read_date, read_timeline, read_int_in_range, get_priority_name, get_complexity_name
 from storage import save_data
+from algorithms import linear_search, find_first
 
 def add_task(tasks):
     white_space()
@@ -188,21 +189,36 @@ def find_task(tasks):
     white_space()
     while True:
         print("\n\n===Поиск задачи===")
-        search = input("\nВведите название, описание или номер задачи (Enter для выхода): ").strip().lower()
-        if not search:
-            break
-        # поиск по номеру
-        if search.isdecimal():
-            num = int(search)
-            if 1 <= num <= len(tasks):
-                task = tasks[num - 1]
-                show_task(num, task)
-            else:
+        print("\n1. Найти первую подходящую задачу")
+        print("2. Найти все подходящие задачи")
+        
+        choice = input("\nВыберите режим (Enter для выхода): ").strip()
+        if not choice:
+            return
+        if choice not in ("1", "2"):
+            print("Оибка: такого режиа нет")
+            continue
+        
+        query = input("\nВведите название, описание или категорию: ").strip()
+        if not query:
+            continue
+        
+        if choice == "1":
+            result, checks = find_first(tasks, query)
+            if result is None:
                 print("\nНичего не найдено")
-        # поиск по названию или описании
+            else:
+                num, task = result
+                show_task(num, task)
+                print(f"\nПроверено элементов: {checks}")
         else:
-            show_matching_tasks(tasks, lambda task: (search in task["title"].lower() or search in task["description"].lower()))
-
+            result, checks = linear_search(tasks, query)
+            if not result:
+                print("\nНичего не найденоо")
+            for num, task in result:
+                show_task(num, task)
+            print(f"\nПроверено элементов: {checks}")    
+            
 def filter_task(tasks, STATUSES):
     while True:
         white_space()
@@ -238,7 +254,7 @@ def filter_task(tasks, STATUSES):
                         continue
                     
                     status = STATUSES[number - 1]
-                    show_matching_tasks(tasks, lambda task: task["status"].lower() == status.lower())
+                    show_filtered_tasks(tasks, lambda task: task["status"].lower() == status.lower())
                     
             # по категории                                                          
             case "2":
@@ -246,7 +262,7 @@ def filter_task(tasks, STATUSES):
                     search = input("\nВведите категорию (Enter для выхода):").strip().lower()
                     if not search:
                         break
-                    show_matching_tasks(tasks, lambda task: search in task["category"].strip().lower())
+                    show_filtered_tasks(tasks, lambda task: search in task["category"].strip().lower())
                     
             # по приоритету и сложности
             case "3" | "4":
@@ -270,7 +286,7 @@ def filter_task(tasks, STATUSES):
                     if not 1 <= value <= maximum:
                         print(f"Ошибка: Число должно быть от 1 до {maximum}")
                         continue
-                    show_matching_tasks(tasks, lambda task: task[field] == value)
+                    show_filtered_tasks(tasks, lambda task: task[field] == value)
                         
             case _:
                 print("\nОшибка: Не корректная команда")

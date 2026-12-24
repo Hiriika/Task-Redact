@@ -16,7 +16,7 @@ STATUSES = (
 
 def main():
 
-    print("===TASK REDACT V0.9===")
+    print("===TASK REDACT V-1.0===")
     print("Автор: Тулупов Кирилл\n")
 
     user_name = input("Введите ваше имя: ")

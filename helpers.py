@@ -7,7 +7,7 @@ def white_space():
     for i in range(20):
         print("-", end="")
 
-def show_matching_tasks(tasks, matches):
+def show_filtered_tasks(tasks, matches):
     found = False
     for num, task in enumerate(tasks, start=1):
         if matches(task):
