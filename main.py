@@ -1,6 +1,6 @@
 """Запуск программы, главное меню, выбор действий"""
 from storage import load_data, save_data
-from operations import add_task, edit_task, show_all, find_task, filter_task, show_statistics, delete_task
+from operations import add_task, edit_task, show_all, find_task, filter_task, show_statistics, delete_task, sort_tasks, compare_sorting
 from helpers import white_space
 
 tasks = load_data()
@@ -32,9 +32,11 @@ def main():
         print("6. Статистика")
         print("7. Удалить")
         print("8. Сохранить")
+        print("9. Сортировка")
+        print("10. Сравнение алгоритмов")
         print("0. Выход")
         
-        choice = input("\nВведите от 0 до 8: ")
+        choice = input("\nВведите от 0 до 10: ")
 
         match choice:
 
@@ -54,6 +56,10 @@ def main():
                 delete_task(tasks)              
             case "8":  # Сохранить
                 save_data(tasks)                
+            case "9":
+                sort_tasks(tasks)
+            case "10":
+                compare_sorting(tasks)
             case "0":  # выход
                 save_data(tasks)
                 break

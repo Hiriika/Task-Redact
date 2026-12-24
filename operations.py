@@ -2,7 +2,7 @@
 
 from helpers import white_space, show_filtered_tasks, show_task, task_exist, read_date, read_timeline, read_int_in_range, get_priority_name, get_complexity_name
 from storage import save_data
-from algorithms import linear_search, find_first
+from algorithms import linear_search, find_first, sort_by_title, sort_by_priority, bubble_sort_priority
 
 def add_task(tasks):
     white_space()
@@ -196,7 +196,7 @@ def find_task(tasks):
         if not choice:
             return
         if choice not in ("1", "2"):
-            print("Оибка: такого режиа нет")
+            print("Ошибка: такого режима нет")
             continue
         
         query = input("\nВведите название, описание или категорию: ").strip()
@@ -210,14 +210,15 @@ def find_task(tasks):
             else:
                 num, task = result
                 show_task(num, task)
-                print(f"\nПроверено элементов: {checks}")
+            print(f"\nПроверено элементов: {checks}")
         else:
             result, checks = linear_search(tasks, query)
             if not result:
-                print("\nНичего не найденоо")
+                print("\nНичего не найдено")
             for num, task in result:
                 show_task(num, task)
-            print(f"\nПроверено элементов: {checks}")    
+            print(f"\nНайдено: {len(result)}")
+            print(f"Проверено элементов: {checks}")
             
 def filter_task(tasks, STATUSES):
     while True:
@@ -362,3 +363,56 @@ def delete_task(tasks):
                     
                 case _:
                     print("\nОшибка: Не известная команда")
+
+def sort_tasks(tasks):
+    white_space()
+    print("\n\n===Сортировка===")
+    if not tasks:
+        print("\nСписок пуст")
+        return
+
+    print("\n1. По названию (А–Я)")
+    print("2. По приоритету (от 5 до 1)")
+    choice = input("\nВведите от 1 до 2 (Enter для выхода): ").strip()
+    match choice:
+        case "":
+            return
+        case "1":
+            sorted_tasks = sort_by_title(tasks)
+            print("\n===Сортировка по названию===")
+        case "2":
+            sorted_tasks, comparisons, swaps = bubble_sort_priority(tasks)
+            print("\n===Сортировка по приоритету===")
+        case _:
+            print("\nОшибка: Некорректная команда")
+            return
+        
+    numbers = {id(task): num for num, task in enumerate(tasks, start=1)}
+    for task in sorted_tasks:
+        show_task(numbers[id(task)], task)
+
+    if choice == "2":
+        print(f"\nСравнений: {comparisons}")
+        print(f"Перестановок: {swaps}")
+
+def compare_sorting(tasks):
+    white_space()
+    print("\n\n===Сравнение алгоритмов===")
+    if not tasks:
+        print("Список пуст")
+        return
+
+    built_in = sort_by_priority(tasks)
+    bubble, comparisons, swaps = bubble_sort_priority(tasks)
+
+    for name, result in (("sorted()", built_in), ("Bubble Sort", bubble)):
+        print(f"\nРезультат {name}:")
+        for task in result:
+            print(f"{task['title']} (приоритет: {task['priority']})")
+
+    print(f"\nСравнений Bubble Sort: {comparisons}")
+    print(f"Перестановок Bubble Sort: {swaps}")
+    if built_in == bubble:
+        print("Результаты совпадают")
+    else:
+        print("Результаты отличаются")

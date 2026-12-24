@@ -3,7 +3,7 @@ def linear_search(tasks, query):
     checks = 0
     query = query.strip().lower()
     if not query:
-        return []
+        return [], checks
     
     results = []
     
@@ -19,35 +19,35 @@ def find_first(tasks, query):
     checks = 0
     query = query.strip().lower()
     if not query:
-        return None
+        return None, checks
     
     for num, task in enumerate(tasks, start=1):
         checks += 1
         if (query in task["title"].lower() or
             query in task["description"].lower() or
             query in task["category"].lower()):
-            return num, task, checks
-    return None
+            return (num, task), checks
+    return None, checks
 
-def sort_by_title():
-    pass
+def sort_by_title(tasks):
+    return sorted(tasks, key=lambda task: task["title"].strip().lower())
 
-def sort_by_priority():
-    pass
+def sort_by_priority(tasks):
+    return sorted(tasks, key=lambda task: task["priority"], reverse=True)
 
 def bubble_sort_priority(tasks):
     result = tasks.copy()
-    compatisons = 0
+    comparisons = 0
     swaps = 0
     n = len(result)
     for i in range(n - 1):
         swapped = False
         for j in range(n - i - 1):
-            compatisons += 1
+            comparisons += 1
             if result[j]["priority"] < result[j + 1]["priority"]:
                 result[j], result[j + 1] = result[j + 1], result[j]
                 swaps += 1
                 swapped = True
-                if not swapped:
-                    break
-    return result, swaps, compatisons 
+        if not swapped:
+            break
+    return result, comparisons, swaps
