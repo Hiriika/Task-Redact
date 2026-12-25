@@ -10,7 +10,7 @@ tasks = load_data()
 
 def main():
 
-    print("===TASK REDACT V-1.3===")
+    print("===TASK REDACT V-1.4===")
     print("Автор: Тулупов Кирилл\n")
 
     user_name = input("Введите ваше имя: ")
