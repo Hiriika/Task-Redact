@@ -12,6 +12,7 @@ STATUSES = (
 
 
 
+
 class Task: 
     extra_field = ()
     def __init__(self, category, title, description, date_start, timeline, priority, complexity, 

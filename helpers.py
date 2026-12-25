@@ -1,6 +1,7 @@
 """Вывод задачи, пробел, поиск задачи по параметру, проверка названия и категории, чтение переменных"""
 from datetime import datetime
 from math import isfinite
+from models import TASK_TYPES
 
 def white_space():
     print("\n" + "-" * 20, end="")
