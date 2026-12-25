@@ -6,11 +6,12 @@
         "date_start": "22.12.2026",
         "timeline": 48.0,
         "priority": 4,
-        "complexity": 6,
         "priority_name": "средний",
+        "complexity": 6,
         "complexity_name": "нормальная",
+        "status": "На проверке",
         "completed": false,
-        "status": "На проверке"
+        "task_type": "regular"
     },
     {
         "category": "Работа",
@@ -19,11 +20,12 @@
         "date_start": "25.12.2026",
         "timeline": 12.0,
         "priority": 2,
-        "complexity": 4,
         "priority_name": "низкий",
+        "complexity": 4,
         "complexity_name": "нормальная",
+        "status": "В разработке",
         "completed": false,
-        "status": "В разработке"
+        "task_type": "regular"
     },
     {
         "category": "Дом",
@@ -32,11 +34,12 @@
         "date_start": "29.12.2026",
         "timeline": 2.0,
         "priority": 3,
-        "complexity": 1,
         "priority_name": "средний",
+        "complexity": 1,
         "complexity_name": "легкая",
+        "status": "Бэклог",
         "completed": false,
-        "status": "Бэклог"
+        "task_type": "regular"
     },
     {
         "category": "Ремонт",
@@ -45,11 +48,12 @@
         "date_start": "24.12.2026",
         "timeline": 6.0,
         "priority": 1,
-        "complexity": 7,
         "priority_name": "низкий",
+        "complexity": 7,
         "complexity_name": "сложная",
+        "status": "К выполнению",
         "completed": false,
-        "status": "К выполнению"
+        "task_type": "regular"
     },
     {
         "category": "Учеба",
@@ -58,10 +62,58 @@
         "date_start": "23.12.2026",
         "timeline": 4.0,
         "priority": 5,
-        "complexity": 2,
         "priority_name": "критический",
+        "complexity": 2,
         "complexity_name": "легкая",
+        "status": "Готово",
         "completed": true,
-        "status": "Готово"
+        "task_type": "regular"
+    },
+    {
+        "category": "Работа",
+        "title": "Редакция",
+        "description": "Отправлять начальнику редакцию каждые 7 дней",
+        "date_start": "25.12.2026",
+        "timeline": 0.5,
+        "priority": 5,
+        "priority_name": "критический",
+        "complexity": 3,
+        "complexity_name": "легкая",
+        "status": "Бэклог",
+        "completed": false,
+        "task_type": "recurring",
+        "repeat_days": 7,
+        "repeat_limit": null,
+        "repeat_count": 0
+    },
+    {
+        "category": "Помощь",
+        "title": "Помочь бабушке",
+        "description": "Помоч бабушке вынести старый матрас в мусорку",
+        "date_start": "26.12.2026",
+        "timeline": 0.5,
+        "priority": 5,
+        "priority_name": "критический",
+        "complexity": 2,
+        "complexity_name": "легкая",
+        "status": "Бэклог",
+        "completed": false,
+        "task_type": "urgent",
+        "response_hours": 1
+    },
+    {
+        "category": "Работа",
+        "title": "Встреча с загазчиком",
+        "description": "Встретится с заказчиком чтобы презентовать сайт",
+        "date_start": "10.01.2027",
+        "timeline": 3.0,
+        "priority": 5,
+        "priority_name": "критический",
+        "complexity": 5,
+        "complexity_name": "нормальная",
+        "status": "Бэклог",
+        "completed": false,
+        "task_type": "scheduled",
+        "start_time": "14:30"
     }
 ]

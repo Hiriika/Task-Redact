@@ -1,13 +1,47 @@
 """Добавление, просмотр, поиск, редактирование, удаление, фильтрация, статистика"""
 
 from helpers import white_space, show_filtered_tasks, show_task, task_exist, read_date, read_timeline, read_int_in_range, read_status
+from helpers import (
+    read_response_hours,
+    read_start_time,
+    read_repeat_days,
+    read_repeat_limit,
+)
 from storage import save_data
 from algorithms import linear_search, find_first, sort_by_title, sort_by_priority
-from models import Task
+from models import Task, UrgentTask, ScheduledTask, RecurringTask
+
+FIELD_OPTIONS = {
+    "response_hours": ("Время реакции в часах", read_response_hours),
+    "start_time": ("Время начала", read_start_time),
+    "repeat_days": ("Интервал повторения в днях", read_repeat_days),
+    "repeat_limit": ("Лимит повторов", read_repeat_limit),
+}
 
 def add_task(tasks):
     white_space()
     print("\n\n===Создание новой задачи===")
+    print("\n1. Обычная")
+    print("2. Срочная")
+    print("3. Запланированная")
+    print("4. Повторяющиеся")
+    
+    task_types = {
+        "1": Task,
+        "2": UrgentTask,
+        "3": ScheduledTask,
+        "4": RecurringTask,    
+    }
+    
+    choice = input("\nВыберите тип задачи (Enter для выхожа): ").strip()
+    if not choice:
+        return
+    
+    if choice not in task_types:
+        print("Ошибка: Неизвестный тип задачи")
+        return
+    
+    task_class = task_types[choice]
     
     # категория
     while True:
@@ -33,16 +67,21 @@ def add_task(tasks):
     priority = read_int_in_range("Введите приоритет от 1 до 5: ", 1, 5)
     complexity = read_int_in_range("Введите сложность от 1 до 10: ", 1, 10)
     
+    data = {
+        "category": category,
+        "title": title,
+        "description": description,
+        "date_start": date_start,
+        "timeline": timeline,
+        "priority": priority,
+        "complexity": complexity, 
+    }
+    
+    for field in task_class.extra_field:
+        label, read_value = FIELD_OPTIONS[field]
+        data[field] = read_value()
     try:
-        task = Task(
-            category=category,
-            title=title,
-            description=description,
-            date_start=date_start,
-            timeline=timeline,
-            priority=priority,
-            complexity=complexity,
-        )
+        task = task_class(**data)
     except ValueError as error:
         print(error)
         return
@@ -70,7 +109,8 @@ def edit_task(tasks, STATUSES):
             print("\nОшибка: Введите целое число")
             continue
         if 1 <= number <= len(tasks):
-            selected_task = tasks[number - 1]
+            number_input_index = number - 1
+            selected_task = tasks[number_input_index]
             break
         print("\nОшибка: Такого номера несуществует")
         
@@ -84,9 +124,15 @@ def edit_task(tasks, STATUSES):
         print("6. Приоритет")
         print("7. Сложность")
         print("8. Статус")
-
-        print("\nЧто вы хотите поменять*")
-        choice = input("Введите номер от 1 до 8 (Enter для выхода): ")
+        
+        extra_options = {}
+        for number, field in enumerate(selected_task.extra_field, start=9):
+            label, read_value = FIELD_OPTIONS[field]
+            print(f"{number}. {label}")
+            extra_options[str(number)] = field
+        
+        maximum = 8 + len(extra_options)
+        choice = input(f"\nЧто вы хотите поменять? Введите от 1 до {maximum} (Enter для выхода): ").strip()
         
         if not choice:
             break
@@ -142,9 +188,29 @@ def edit_task(tasks, STATUSES):
                 status = read_status(STATUSES)
                 if status is None:
                     continue
-                if not selected_task.change_status(status):
-                    print("Ошибка: неизвестный статус")
+                if status == "Готово":
+                    success = selected_task.complete()
+                else:
+                    success = selected_task.change_status(status)
+                if not success:
+                    print("Не удалось изменить статус задачи")
                     continue
+            
+            case _ if choice in extra_options:
+                field = extra_options[choice]
+                label, read_value = FIELD_OPTIONS[field]
+                new_value = read_value()
+                
+                data = selected_task.to_dict()
+                data[field] = new_value
+                try:
+                    updated_task = Task.from_dict(data)
+                except ValueError as error:
+                    print(error)
+                    continue
+                
+                tasks[number_input_index] = updated_task
+                selected_task = updated_task
                 
             case _:
                 print("\nОшибка: Не корректная команда")

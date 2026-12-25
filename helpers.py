@@ -24,6 +24,7 @@ def show_task(num, task):
     print(f"Приоритет: {task.priority} ({task.priority_name})")
     print(f"Сложность: {task.complexity} ({task.complexity_name})")
     print(f"Статус: {task.status}")
+    print(task.get_details())
 
 def task_exist(tasks, title, category, exclude=None):
     title = title.strip().lower()
@@ -34,6 +35,47 @@ def task_exist(tasks, title, category, exclude=None):
         and task.category.strip().lower() == category
         for task in tasks
     )
+    
+def read_positive_int(prompt):
+    while True:
+        try:
+            value = int(input(prompt))
+        except ValueError:
+            print("Ошибка: Введите целое число")
+            continue
+        if value > 0:
+            return value
+        print("Ошибка: число должно быть больше нуля")
+
+def read_response_hours():
+    return read_positive_int("Сколько часов есть на реакцию? ")
+
+def read_repeat_days():
+    return read_positive_int("Через сколько дней повторять задачу? ")
+
+def read_start_time():
+    while True:
+        value = input("Введите время начала (ЧЧ:ММ): ").strip()
+        try:
+            time = datetime.strptime(value, "%H:%M")
+        except ValueError:
+            print("Ошибка: Введите существующее время в формате ЧЧ:ММ")
+            continue
+        return time.strftime("%H:%M")
+
+def read_repeat_limit():
+    while True:
+        value = input("Сколько раз повторять? (Enter для бессрочно): ").strip()
+        if not value:
+            return None
+        try:
+            limit = int(value)
+        except ValueError:
+            print("Ошибка: Введите целое число")
+            continue
+        if limit >= 0:
+            return limit
+        print("Ошибка: Лимит не может быть отрицательным")
 
 def read_date():
     while True:

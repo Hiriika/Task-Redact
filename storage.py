@@ -17,38 +17,42 @@ def load_data():
     try:
         with open("data.json", "r", encoding="utf-8-sig") as file:
             data = json.load(file)
-            required_field = {
-                "title", "category", "description", "date_start", "timeline",
-                "priority", "priority_name", "complexity", "complexity_name", "completed", "status",  
-            }
-            if not isinstance(data, list) or any(
-                not isinstance(task, dict) or set(task) != required_field
-                for task in data
-            ):
-                print("Неверный формат данных. Ожидается список задач со всеми полями.")
-                sys.exit(1)
-            loaded_tasks = []
             
-            for number, item in enumerate(data, start=1):
-                try:
-                    loaded_tasks.append(Task.from_dict(item))
-                except ValueError as error:
-                    print(f"Не удалось загрузить задачу #{number}. {error}")
-                    sys.exit(1)
-            print("Файл данных загружен успешно.\n\n")
-            return loaded_tasks
     except FileNotFoundError:
-        print("Файл данных не найден либо он пустой.")
-        print("Создан новый список.\n\n")
+        print("Файл данных не найден Создан новый список.\n\n")
         return []
+    
     except json.JSONDecodeError:
-        print("Файл поврежден либо некорректен.")
-        defend = input("Если продолжить файл будет перезаписан, продолжить? (да/нет).\n\n")
-        if defend.lower().strip() == "да":
+        print("Файл поврежден либо содержит некорректный JSON.")
+        answer = input("Если продолжить, файл будет перезаписан. Продолжить? (да/нет): ").strip().lower()
+        if answer == "да":
             return []
-        else:
-            sys.exit()
+        sys.exit()
+        
     except UnicodeDecodeError:
-        print("Не корректная кодировка")
+        print("Некорректная кодировка файла. Ожидается UTF-8.")
         sys.exit(1)
+    
+    if not isinstance(data, list):
+        print("Неверный формат данных. Ожидается список задач.")
+        sys.exit(1)
+        
+    loaded_tasks = []
+    
+    for number, item in enumerate(data, start=1):
+        if not isinstance(item, dict):
+            print(f"Ошибка: запись #{number} должна быть словарем.")
+            sys.exit(1)
+            
+        try:
+            task = Task.from_dict(item)
+            
+        except (ValueError, TypeError) as error:
+            print(f"Не удалось загрузить задачу #{number}. {error}")
+            sys.exit(1)
+            
+        loaded_tasks.append(task)
+        
+    print("Файл данных загружен успешно.\n")
+    return loaded_tasks
             
