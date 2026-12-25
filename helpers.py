@@ -35,6 +35,21 @@ def task_exist(tasks, title, category, exclude=None):
         and task.category.strip().lower() == category
         for task in tasks
     )
+
+def choose_task_type():
+    print()
+    options = {}
+    for number, (task_type, (_, label)) in enumerate(TASK_TYPES.items(), start=1):
+        print(f"{number}. {label}")
+        options[str(number)] = task_type
+
+    while True:
+        choice = input("\nВыберите тип задачи (Enter для выхода): ").strip()
+        if not choice:
+            return None
+        if choice in options:
+            return options[choice]
+        print("Ошибка: Неизвестный тип задачи")
     
 def read_positive_int(prompt):
     while True:

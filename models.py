@@ -43,17 +43,11 @@ class Task:
     
     @classmethod 
     def from_dict(cls, data):
-        task_types = {
-            "regular": Task,
-            "urgent": UrgentTask,
-            "scheduled": ScheduledTask,
-            "recurring": RecurringTask,
-        }
         task_type = data.get("task_type", "regular")
         
-        if task_type not in task_types:
+        if task_type not in TASK_TYPES:
             raise ValueError(f"Ошибка: Неизвестный тип задачи: {task_type}")
-        task_class = task_types[task_type]
+        task_class, _ = TASK_TYPES[task_type]
         
         try:
             return task_class(**data)
@@ -212,5 +206,11 @@ class RecurringTask(Task): # повторяющиеся задачи
         self.repeat_count += 1
         self.change_status("Бэклог")
         return True
-        
-        
+
+
+TASK_TYPES = {
+    "regular": (Task, "Обычная"),
+    "urgent": (UrgentTask, "Срочная"),
+    "scheduled": (ScheduledTask, "Запланированная"),
+    "recurring": (RecurringTask, "Повторяющаяся"),
+}

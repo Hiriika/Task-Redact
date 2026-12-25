@@ -6,10 +6,11 @@ from helpers import (
     read_start_time,
     read_repeat_days,
     read_repeat_limit,
+    choose_task_type
 )
 from storage import save_data
 from algorithms import linear_search, find_first, sort_by_title, sort_by_priority
-from models import Task, UrgentTask, ScheduledTask, RecurringTask
+from models import Task, TASK_TYPES
 
 FIELD_OPTIONS = {
     "response_hours": ("Время реакции в часах", read_response_hours),
@@ -18,30 +19,15 @@ FIELD_OPTIONS = {
     "repeat_limit": ("Лимит повторов", read_repeat_limit),
 }
 
+
+
 def add_task(tasks):
     white_space()
     print("\n\n===Создание новой задачи===")
-    print("\n1. Обычная")
-    print("2. Срочная")
-    print("3. Запланированная")
-    print("4. Повторяющиеся")
-    
-    task_types = {
-        "1": Task,
-        "2": UrgentTask,
-        "3": ScheduledTask,
-        "4": RecurringTask,    
-    }
-    
-    choice = input("\nВыберите тип задачи (Enter для выхожа): ").strip()
-    if not choice:
+    task_type = choose_task_type()
+    if task_type is None:
         return
-    
-    if choice not in task_types:
-        print("Ошибка: Неизвестный тип задачи")
-        return
-    
-    task_class = task_types[choice]
+    task_class, _ = TASK_TYPES[task_type]
     
     # категория
     while True:
@@ -268,8 +254,9 @@ def filter_task(tasks, STATUSES):
         print("1. Показать по статусу")
         print("2. Показать по категории")
         print("3. Показать приоритету")
-        print("4. Показать по сложности") 
-        choice = input("\nВведите от 1 до 4 (Enter для выхода): ")
+        print("4. Показать по сложности")
+        print("5. По типу")
+        choice = input("\nВведите от 1 до 5 (Enter для выхода): ")
         if not choice:
             break
         
@@ -313,6 +300,12 @@ def filter_task(tasks, STATUSES):
                         print(f"Ошибка: Число должно быть от 1 до {maximum}")
                         continue
                     show_filtered_tasks(tasks, lambda task: getattr(task, field) == value)
+            case "5":
+                while True:
+                    task_type = choose_task_type()
+                    if task_type is None:
+                        break
+                    show_filtered_tasks(tasks, lambda task: task.task_type == task_type)
                         
             case _:
                 print("\nОшибка: Не корректная команда")
@@ -322,10 +315,12 @@ def show_statistics(tasks, STATUSES):
     print("\n\n===Статистика===")
     
     statuses = dict.fromkeys(STATUSES, 0)
+    type_counts = dict.fromkeys(TASK_TYPES, 0)
     categories = {}
     
     for task in tasks:
         status = task.status
+        type_counts[task.task_type] += 1
         category = task.category.strip().lower()
         
         if status in statuses:
@@ -342,6 +337,10 @@ def show_statistics(tasks, STATUSES):
     print("\n---Статус:---")
     for status, count in statuses.items():
         print(f"{status}: {count}")
+    print("\n---Типы задач:---")
+    for task_type, count in type_counts.items():
+        _, label = TASK_TYPES[task_type]
+        print(f"{label}: {count}")
     print("\n---Категории:---")
     if categories:
         for category, count in categories.items():
